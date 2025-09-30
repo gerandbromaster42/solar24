@@ -1,0 +1,1994 @@
+-- SOLAR VIP ULTIMATE - УЛУЧШЕННАЯ ВЕРСИЯ
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local Lighting = game:GetService("Lighting")
+local Workspace = game:GetService("Workspace")
+local CoreGui = game:GetService("CoreGui")
+local HttpService = game:GetService("HttpService")
+local VirtualInputManager = game:GetService("VirtualInputManager")
+
+-- ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ
+local SolarVIP = {
+    Modules = {},
+    Config = {},
+    UI = {},
+    Connections = {},
+    Settings = {},
+    Cache = {},
+    Initialized = false,
+    LocalPlayer = Players.LocalPlayer,
+    Camera = Workspace.CurrentCamera
+}
+
+-- РАСШИРЕННАЯ КОНФИГУРАЦИЯ
+SolarVIP.Config = {
+    Version = "V.E7T9G10+ ULTIMATE PRO MAX",
+    Author = "KERASEV",
+    
+    UI = {
+        PrimaryColor = Color3.fromRGB(255, 105, 180),
+        SecondaryColor = Color3.fromRGB(255, 20, 147),
+        BackgroundColor = Color3.fromRGB(10, 5, 15),
+        TextColor = Color3.fromRGB(255, 255, 255),
+        CornerRadius = 10,
+        Theme = "Dark"
+    },
+    
+    Keybinds = {
+        Menu = Enum.KeyCode.RightShift,
+        Panic = Enum.KeyCode.End,
+        Aimbot = Enum.KeyCode.Q,
+        SilentAim = Enum.KeyCode.E,
+        TriggerBot = Enum.KeyCode.X
+    }
+}
+
+-- ГЛУБОКИЕ НАСТРОЙКИ С УЛУЧШЕНИЯМИ
+SolarVIP.Settings = {
+    ESP = {
+        Enabled = false,
+        MaxDistance = 1200,
+        TeamCheck = true,
+        UseTeamColor = true,
+        
+        -- Box ESP
+        Boxes = true,
+        BoxColor = Color3.fromRGB(255, 105, 180),
+        BoxThickness = 2,
+        BoxTransparency = 1,
+        BoxFill = false,
+        BoxFillColor = Color3.fromRGB(255, 105, 180),
+        BoxFillTransparency = 0.3,
+        
+        -- Name ESP
+        Names = true,
+        NameColor = Color3.fromRGB(255, 255, 255),
+        NameSize = 16,
+        NameOffset = 20,
+        ShowRank = false,
+        
+        -- Health ESP
+        HealthBars = true,
+        HealthColor = Color3.fromRGB(0, 255, 0),
+        HealthText = true,
+        HealthBarWidth = 4,
+        HealthBarBackground = true,
+        
+        -- Skeleton ESP
+        Skeletons = true,
+        SkeletonColor = Color3.fromRGB(255, 182, 193),
+        SkeletonThickness = 2,
+        
+        -- Tracer ESP
+        Tracers = true,
+        TracerColor = Color3.fromRGB(255, 105, 180),
+        TracerThickness = 1,
+        TracerOrigin = "Bottom",
+        
+        -- Distance ESP
+        Distance = true,
+        DistanceColor = Color3.fromRGB(200, 200, 200),
+        DistanceSize = 14,
+        
+        -- Weapon ESP
+        WeaponESP = true,
+        WeaponColor = Color3.fromRGB(255, 165, 0),
+        WeaponSize = 14,
+        ShowAmmo = false,
+        
+        -- FOV Display
+        ShowFOV = true,
+        FOVColor = Color3.fromRGB(255, 105, 180),
+        FOVSize = 120,
+        FOVThickness = 2,
+        FOVDynamic = true,
+        
+        -- Chams
+        Chams = false,
+        ChamColor = Color3.fromRGB(255, 105, 180),
+        ChamTransparency = 0.2,
+        ChamFill = true,
+        WallChams = false,
+        
+        -- Radar
+        Radar = false,
+        RadarSize = 200,
+        RadarRange = 250,
+        RadarBackground = true,
+        
+        -- Highlight
+        Highlight = false,
+        HighlightColor = Color3.fromRGB(255, 105, 180),
+        HighlightFill = Color3.fromRGB(255, 105, 180),
+        HighlightOutline = Color3.fromRGB(255, 255, 255),
+        
+        -- Customization
+        TextOutline = true,
+        UseDisplayNames = false
+    },
+    
+    Aimbot = {
+        Enabled = false,
+        Keybind = Enum.KeyCode.Q,
+        FOV = 150,
+        Smoothness = 10,
+        
+        -- Расширенные настройки сглаживания
+        SmoothingType = "Dynamic",
+        XSmoothness = 10,
+        YSmoothness = 10,
+        SmoothingCurve = 1.8,
+        DynamicSmoothness = true,
+        
+        -- Предсказание движения
+        Prediction = true,
+        PredictionStrength = 0.18,
+        VelocityPrediction = true,
+        PingCompensation = true,
+        AdvancedPrediction = false,
+        
+        -- Проверки
+        VisibilityCheck = true,
+        TeamCheck = true,
+        WallCheck = true,
+        CheckFOV = true,
+        
+        -- Авто-стрельба
+        AutoShoot = false,
+        AutoShootDelay = 0.1,
+        ShootDelay = 0.06,
+        BurstMode = false,
+        BurstCount = 3,
+        AutoWall = false,
+        
+        -- Настройки попадания
+        HitPart = "Head",
+        HitChance = 100,
+        Randomization = 0,
+        MultiPoint = false,
+        PointScale = 0.6,
+        
+        -- SILENT AIM SYSTEM
+        SilentAim = false,
+        SilentAimFOV = 100,
+        SilentHitChance = 100,
+        SilentKeybind = Enum.KeyCode.E,
+        SilentSmoothness = 5,
+        
+        -- Расширенные настройки хитбоксов
+        BodyParts = {
+            Head = true,
+            UpperTorso = false,
+            LowerTorso = false,
+            HumanoidRootPart = false,
+            LeftArm = false,
+            RightArm = false,
+            LeftLeg = false,
+            RightLeg = false
+        },
+        
+        -- Humanizer System
+        Humanizer = {
+            Enabled = false,
+            ReactionTime = 0.12,
+            Jitter = 0.05,
+            JitterStrength = 1.5,
+            RandomDelay = 0.08,
+            HumanSmoothness = true,
+            MouseMovement = true
+        },
+        
+        -- Система выбора целей
+        TargetSelection = {
+            Priority = "Closest",
+            StickToTarget = true,
+            SwitchDelay = 0.2,
+            TargetMemory = true,
+            ClosestToCrosshair = true
+        },
+        
+        -- Контроль отдачи
+        RecoilControl = false,
+        RecoilReduction = 0.7,
+        RecoilPrediction = true,
+        RecoilSmoothness = 2,
+        
+        -- Настройки FOV
+        FOVType = "Dynamic",
+        FOVVisible = true,
+        FOVFill = false,
+        FOVFillColor = Color3.fromRGB(255, 105, 180),
+        FOVFillTransparency = 0.8,
+        FOVDynamicScaling = true,
+        
+        -- Trigger Bot
+        TriggerBot = false,
+        TriggerDelay = 0.02,
+        TriggerKeybind = Enum.KeyCode.X,
+        TriggerHold = false,
+        TriggerVisibilityCheck = true,
+        
+        -- Дополнительные функции
+        AutoReload = false,
+        ScopeAimbot = true,
+        CloseRangeBoost = false,
+        DistanceBasedFOV = false
+    },
+    
+    Visuals = {
+        -- Улучшения оружия
+        NoRecoil = false,
+        NoSpread = false,
+        NoSway = false,
+        InstantADS = false,
+        RapidFire = false,
+        FireRate = 1.0,
+        
+        -- Освещение
+        Fullbright = false,
+        AmbientLighting = false,
+        CustomAmbient = Color3.fromRGB(128, 128, 128),
+        Brightness = 1,
+        
+        -- Эффекты
+        FogRemover = false,
+        ShadowRemover = false,
+        DepthOfFieldRemover = false,
+        BloomRemover = false,
+        
+        -- Персонаж
+        ThirdPerson = false,
+        FOVChanger = false,
+        FOVValue = 90,
+        ViewmodelChanger = false,
+        ViewmodelOffset = Vector3.new(0, 0, 0),
+        
+        -- Мир
+        TimeChanger = false,
+        TimeValue = 12,
+        ColorCorrection = false,
+        Saturation = 1,
+        Contrast = 1
+    },
+    
+    Movement = {
+        -- Bunny Hop
+        Bhop = false,
+        BhopSpeed = 1.3,
+        AutoJump = true,
+        BhopStrafing = true,
+        
+        -- Speed
+        Speed = false,
+        SpeedValue = 2.0,
+        SpeedType = "CFrame",
+        SpeedBoost = 1.5,
+        
+        -- Fly
+        Fly = false,
+        FlySpeed = 3,
+        FlyKeybind = Enum.KeyCode.F,
+        FlyVerticalSpeed = 2,
+        
+        -- NoClip
+        Noclip = false,
+        NoclipKeybind = Enum.KeyCode.V,
+        NoclipSpeed = 2,
+        
+        -- Anti-Aim
+        AntiAim = false,
+        AntiAimType = "Jitter",
+        AntiAimSpeed = 5,
+        
+        -- Auto-Strafe
+        AutoStrafe = false,
+        StrafeSpeed = 1.2,
+        CircleStrafe = false,
+        
+        -- Gravity
+        Gravity = false,
+        GravityValue = 0
+    },
+    
+    Misc = {
+        -- Автоматизация
+        AutoFarm = false,
+        AutoCollect = false,
+        AutoComplete = false,
+        
+        -- Безопасность (ВЫКЛЮЧЕНА ПО УМОЛЧАНИЮ)
+        Security = {
+            AntiAFK = false,
+            AntiKick = false,
+            BypassAC = false,
+            HideScript = false
+        },
+        
+        -- Интерфейс
+        Notifications = true,
+        Watermark = true,
+        Crosshair = false,
+        SpectatorList = false,
+        
+        -- Чат
+        ChatLogger = false,
+        AutoResponder = false,
+        SpamBot = false,
+        
+        -- Персонаж
+        InfiniteJump = false,
+        NoClipToggle = false
+    }
+}
+
+-- УЛУЧШЕННЫЕ УТИЛИТЫ
+function SolarVIP:SafeCall(func, ...)
+    local success, result = pcall(func, ...)
+    if not success then
+        return nil
+    end
+    return result
+end
+
+function SolarVIP:IsPlayerAlive(player)
+    return self:SafeCall(function()
+        if not player or not player.Character then return false end
+        local humanoid = player.Character:FindFirstChildOfClass("Humanoid")
+        return humanoid and humanoid.Health > 0 and humanoid:GetState() ~= Enum.HumanoidStateType.Dead
+    end) or false
+end
+
+function SolarVIP:GetClosestBodyPart(character)
+    local parts = {}
+    
+    if SolarVIP.Settings.Aimbot.BodyParts.Head then
+        table.insert(parts, character:FindFirstChild("Head"))
+    end
+    if SolarVIP.Settings.Aimbot.BodyParts.UpperTorso then
+        table.insert(parts, character:FindFirstChild("UpperTorso"))
+    end
+    if SolarVIP.Settings.Aimbot.BodyParts.HumanoidRootPart then
+        table.insert(parts, character:FindFirstChild("HumanoidRootPart"))
+    end
+    if SolarVIP.Settings.Aimbot.BodyParts.LowerTorso then
+        table.insert(parts, character:FindFirstChild("LowerTorso"))
+    end
+    
+    for _, part in ipairs(parts) do
+        if part then
+            return part
+        end
+    end
+    
+    return character:FindFirstChild("Head") or character:FindFirstChild("UpperTorso") or character:FindFirstChild("HumanoidRootPart")
+end
+
+function SolarVIP:IsVisible(part)
+    if not SolarVIP.Settings.Aimbot.VisibilityCheck then return true end
+    
+    local camera = Workspace.CurrentCamera
+    local origin = camera.CFrame.Position
+    local target = part.Position
+    
+    local ray = Ray.new(origin, (target - origin).Unit * 2000)
+    local hit, position = Workspace:FindPartOnRayWithIgnoreList(ray, {self.LocalPlayer.Character, camera})
+    
+    return hit and hit:IsDescendantOf(part.Parent)
+end
+
+function SolarVIP:CalculatePrediction(targetPart, predictionStrength)
+    if not SolarVIP.Settings.Aimbot.Prediction then return targetPart.Position end
+    
+    local character = targetPart.Parent
+    local humanoid = character:FindFirstChildOfClass("Humanoid")
+    local rootPart = character:FindFirstChild("HumanoidRootPart")
+    
+    if not humanoid or not rootPart then return targetPart.Position end
+    
+    local velocity = rootPart.Velocity * predictionStrength
+    local distance = (targetPart.Position - self.Camera.CFrame.Position).Magnitude
+    local ping = game:GetService("Stats").Network.ServerStatsItem["Data Ping"]:GetValue()
+    
+    if SolarVIP.Settings.Aimbot.PingCompensation then
+        velocity = velocity + (velocity * (ping / 1000))
+    end
+    
+    return targetPart.Position + velocity
+end
+
+-- УЛУЧШЕННАЯ СИСТЕМА УВЕДОМЛЕНИЙ
+function SolarVIP:Notify(title, message, duration)
+    self:SafeCall(function()
+        if not self.Settings.Misc.Notifications then return end
+        
+        local notification = Instance.new("ScreenGui")
+        local frame = Instance.new("Frame")
+        local gradient = Instance.new("UIGradient")
+        local titleLabel = Instance.new("TextLabel")
+        local messageLabel = Instance.new("TextLabel")
+        local icon = Instance.new("TextLabel")
+        
+        notification.Name = "SolarVIP_Notification"
+        notification.Parent = CoreGui
+        notification.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+        
+        frame.Size = UDim2.new(0, 320, 0, 90)
+        frame.Position = UDim2.new(1, -330, 0, 10)
+        frame.BackgroundColor3 = Color3.fromRGB(20, 15, 25)
+        frame.BorderSizePixel = 0
+        frame.Parent = notification
+        
+        gradient.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, self.Config.UI.PrimaryColor),
+            ColorSequenceKeypoint.new(1, self.Config.UI.SecondaryColor)
+        })
+        gradient.Rotation = -15
+        gradient.Parent = frame
+        
+        local corner = Instance.new("UICorner")
+        corner.CornerRadius = UDim.new(0, 12)
+        corner.Parent = frame
+        
+        local stroke = Instance.new("UIStroke")
+        stroke.Color = self.Config.UI.PrimaryColor
+        stroke.Thickness = 2
+        stroke.Parent = frame
+        
+        icon.Size = UDim2.new(0, 30, 0, 30)
+        icon.Position = UDim2.new(0, 15, 0, 15)
+        icon.BackgroundTransparency = 1
+        icon.Text = "🔔"
+        icon.TextColor3 = Color3.fromRGB(255, 255, 255)
+        icon.Font = Enum.Font.GothamBold
+        icon.TextSize = 18
+        icon.Parent = frame
+        
+        titleLabel.Size = UDim2.new(1, -60, 0, 25)
+        titleLabel.Position = UDim2.new(0, 55, 0, 10)
+        titleLabel.BackgroundTransparency = 1
+        titleLabel.Text = title
+        titleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+        titleLabel.Font = Enum.Font.GothamBold
+        titleLabel.TextSize = 16
+        titleLabel.TextXAlignment = Enum.TextXAlignment.Left
+        titleLabel.Parent = frame
+        
+        messageLabel.Size = UDim2.new(1, -60, 0, 45)
+        messageLabel.Position = UDim2.new(0, 55, 0, 35)
+        messageLabel.BackgroundTransparency = 1
+        messageLabel.Text = message
+        messageLabel.TextColor3 = Color3.fromRGB(220, 220, 220)
+        messageLabel.Font = Enum.Font.Gotham
+        messageLabel.TextSize = 13
+        messageLabel.TextXAlignment = Enum.TextXAlignment.Left
+        messageLabel.TextYAlignment = Enum.TextYAlignment.Top
+        messageLabel.TextWrapped = true
+        messageLabel.Parent = frame
+        
+        -- Анимация появления
+        frame.Position = UDim2.new(1, 400, 0, 10)
+        local tweenIn = TweenService:Create(frame, TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+            Position = UDim2.new(1, -330, 0, 10)
+        })
+        tweenIn:Play()
+        
+        -- Автоматическое удаление
+        task.delay(duration, function()
+            local tweenOut = TweenService:Create(frame, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+                Position = UDim2.new(1, 400, 0, 10)
+            })
+            tweenOut:Play()
+            tweenOut.Completed:Wait()
+            notification:Destroy()
+        end)
+    end)
+end
+
+-- СОЗДАНИЕ УЛУЧШЕННОГО ИНТЕРФЕЙСА
+function SolarVIP:CreateWindow()
+    if self.UI.MainWindow then
+        self.UI.MainWindow:Destroy()
+    end
+    
+    -- Создаем основной GUI
+    self.UI.MainWindow = Instance.new("ScreenGui")
+    self.UI.MainWindow.Name = "SolarVIP_Ultimate_Menu"
+    self.UI.MainWindow.Parent = CoreGui
+    self.UI.MainWindow.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+    self.UI.MainWindow.Enabled = true
+    
+    -- Основной контейнер
+    self.UI.MainFrame = Instance.new("Frame")
+    self.UI.MainFrame.Size = UDim2.new(0, 650, 0, 500)
+    self.UI.MainFrame.Position = UDim2.new(0.5, -325, 0.5, -250)
+    self.UI.MainFrame.BackgroundColor3 = self.Config.UI.BackgroundColor
+    self.UI.MainFrame.BorderSizePixel = 0
+    self.UI.MainFrame.Parent = self.UI.MainWindow
+    
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 15)
+    corner.Parent = self.UI.MainFrame
+    
+    -- Градиентный бордер
+    local border = Instance.new("Frame")
+    border.Size = UDim2.new(1, 6, 1, 6)
+    border.Position = UDim2.new(0, -3, 0, -3)
+    border.BackgroundColor3 = Color3.new(1, 1, 1)
+    border.BorderSizePixel = 0
+    border.Parent = self.UI.MainFrame
+    
+    local borderGradient = Instance.new("UIGradient")
+    borderGradient.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, self.Config.UI.PrimaryColor),
+        ColorSequenceKeypoint.new(0.5, self.Config.UI.SecondaryColor),
+        ColorSequenceKeypoint.new(1, self.Config.UI.PrimaryColor)
+    })
+    borderGradient.Rotation = 45
+    borderGradient.Parent = border
+    
+    local borderCorner = Instance.new("UICorner")
+    borderCorner.CornerRadius = UDim.new(0, 18)
+    borderCorner.Parent = border
+    
+    local innerFrame = Instance.new("Frame")
+    innerFrame.Size = UDim2.new(1, -6, 1, -6)
+    innerFrame.Position = UDim2.new(0, 3, 0, 3)
+    innerFrame.BackgroundColor3 = self.Config.UI.BackgroundColor
+    innerFrame.BorderSizePixel = 0
+    innerFrame.Parent = self.UI.MainFrame
+    
+    local innerCorner = Instance.new("UICorner")
+    innerCorner.CornerRadius = UDim.new(0, 12)
+    innerCorner.Parent = innerFrame
+    
+    -- Заголовок с градиентом
+    self.UI.Header = Instance.new("Frame")
+    self.UI.Header.Size = UDim2.new(1, 0, 0, 60)
+    self.UI.Header.BackgroundColor3 = self.Config.UI.PrimaryColor
+    self.UI.Header.BorderSizePixel = 0
+    self.UI.Header.Parent = innerFrame
+    
+    local headerGradient = Instance.new("UIGradient")
+    headerGradient.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, self.Config.UI.PrimaryColor),
+        ColorSequenceKeypoint.new(1, self.Config.UI.SecondaryColor)
+    })
+    headerGradient.Parent = self.UI.Header
+    
+    local headerCorner = Instance.new("UICorner")
+    headerCorner.CornerRadius = UDim.new(0, 12)
+    headerCorner.Parent = self.UI.Header
+    
+    local title = Instance.new("TextLabel")
+    title.Size = UDim2.new(1, 0, 0, 35)
+    title.Position = UDim2.new(0, 0, 0, 5)
+    title.BackgroundTransparency = 1
+    title.Text = "🌞 SOLAR VIP ULTIMATE"
+    title.TextColor3 = Color3.fromRGB(255, 255, 255)
+    title.Font = Enum.Font.GothamBlack
+    title.TextSize = 22
+    title.Parent = self.UI.Header
+    
+    local subtitle = Instance.new("TextLabel")
+    subtitle.Size = UDim2.new(1, 0, 0, 20)
+    subtitle.Position = UDim2.new(0, 0, 0, 35)
+    subtitle.BackgroundTransparency = 1
+    subtitle.Text = self.Config.Version .. " | by " .. self.Config.Author
+    subtitle.TextColor3 = Color3.fromRGB(220, 220, 220)
+    subtitle.Font = Enum.Font.Gotham
+    subtitle.TextSize = 12
+    subtitle.Parent = self.UI.Header
+    
+    -- Кнопка закрытия
+    local closeButton = Instance.new("TextButton")
+    closeButton.Size = UDim2.new(0, 35, 0, 35)
+    closeButton.Position = UDim2.new(1, -40, 0.5, -17.5)
+    closeButton.BackgroundColor3 = Color3.fromRGB(220, 60, 60)
+    closeButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+    closeButton.Font = Enum.Font.GothamBlack
+    closeButton.TextSize = 18
+    closeButton.Text = "×"
+    closeButton.Parent = self.UI.Header
+    
+    local closeCorner = Instance.new("UICorner")
+    closeCorner.CornerRadius = UDim.new(1, 0)
+    closeCorner.Parent = closeButton
+    
+    closeButton.MouseButton1Click:Connect(function()
+        self.UI.MainWindow.Enabled = false
+        self:Notify("Меню", "Меню закрыто", 2)
+    end)
+    
+    -- Область контента
+    self.UI.Content = Instance.new("Frame")
+    self.UI.Content.Size = UDim2.new(1, 0, 1, -60)
+    self.UI.Content.Position = UDim2.new(0, 0, 0, 60)
+    self.UI.Content.BackgroundTransparency = 1
+    self.UI.Content.Parent = innerFrame
+    
+    -- Создаем улучшенную систему вкладок
+    self:CreateEnhancedTabSystem()
+    
+    self:Notify("Система", "Улучшенное меню загружено!", 3)
+    
+    return true
+end
+
+function SolarVIP:CreateEnhancedTabSystem()
+    local tabs = {
+        {Name = "ESP", Icon = "👁️", Color = Color3.fromRGB(255, 105, 180)},
+        {Name = "Aimbot", Icon = "🎯", Color = Color3.fromRGB(255, 50, 50)}, 
+        {Name = "Visuals", Icon = "✨", Color = Color3.fromRGB(100, 200, 255)},
+        {Name = "Movement", Icon = "🚀", Color = Color3.fromRGB(50, 255, 100)},
+        {Name = "Misc", Icon = "⚙️", Color = Color3.fromRGB(255, 165, 0)},
+        {Name = "Config", Icon = "🔧", Color = Color3.fromRGB(180, 100, 255)}
+    }
+    
+    -- Контейнер вкладок
+    self.UI.TabsContainer = Instance.new("Frame")
+    self.UI.TabsContainer.Size = UDim2.new(0, 160, 1, 0)
+    self.UI.TabsContainer.BackgroundTransparency = 1
+    self.UI.TabsContainer.Parent = self.UI.Content
+    
+    -- Контейнер страниц
+    self.UI.PagesContainer = Instance.new("Frame")
+    self.UI.PagesContainer.Size = UDim2.new(1, -160, 1, 0)
+    self.UI.PagesContainer.Position = UDim2.new(0, 160, 0, 0)
+    self.UI.PagesContainer.BackgroundTransparency = 1
+    self.UI.PagesContainer.Parent = self.UI.Content
+    
+    self.UI.Pages = {}
+    self.UI.TabButtons = {}
+    
+    for i, tab in ipairs(tabs) do
+        self:CreateEnhancedTabButton(tab, i)
+        self:CreateEnhancedTabPage(tab.Name)
+    end
+end
+
+function SolarVIP:CreateEnhancedTabButton(tabData, index)
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.new(1, -10, 0, 50)
+    button.Position = UDim2.new(0, 5, 0, 5 + (index-1)*55)
+    button.BackgroundColor3 = index == 1 and tabData.Color or Color3.fromRGB(30, 25, 35)
+    button.Text = ""
+    button.Parent = self.UI.TabsContainer
+    
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 10)
+    corner.Parent = button
+    
+    local buttonGradient = Instance.new("UIGradient")
+    buttonGradient.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, tabData.Color),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(
+            math.floor(tabData.Color.R * 150),
+            math.floor(tabData.Color.G * 150),
+            math.floor(tabData.Color.B * 150)
+        ))
+    })
+    buttonGradient.Enabled = index == 1
+    buttonGradient.Parent = button
+    
+    local icon = Instance.new("TextLabel")
+    icon.Size = UDim2.new(0, 30, 0, 30)
+    icon.Position = UDim2.new(0, 15, 0.5, -15)
+    icon.BackgroundTransparency = 1
+    icon.Text = tabData.Icon
+    icon.TextColor3 = Color3.fromRGB(255, 255, 255)
+    icon.Font = Enum.Font.GothamBold
+    icon.TextSize = 16
+    icon.Parent = button
+    
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.new(1, -60, 1, 0)
+    label.Position = UDim2.new(0, 50, 0, 0)
+    label.BackgroundTransparency = 1
+    label.Text = tabData.Name
+    label.TextColor3 = Color3.fromRGB(255, 255, 255)
+    label.Font = Enum.Font.GothamSemibold
+    label.TextSize = 14
+    label.TextXAlignment = Enum.TextXAlignment.Left
+    label.Parent = button
+    
+    self.UI.TabButtons[tabData.Name] = {
+        Button = button,
+        Gradient = buttonGradient,
+        Color = tabData.Color
+    }
+    
+    button.MouseButton1Click:Connect(function()
+        -- Сбрасываем все кнопки
+        for name, tab in pairs(self.UI.TabButtons) do
+            tab.Gradient.Enabled = false
+            tab.Button.BackgroundColor3 = Color3.fromRGB(30, 25, 35)
+        end
+        
+        -- Активируем выбранную кнопку
+        buttonGradient.Enabled = true
+        
+        -- Показываем активную страницу
+        for pageName, page in pairs(self.UI.Pages) do
+            page.Visible = pageName == tabData.Name
+        end
+    end)
+end
+
+function SolarVIP:CreateEnhancedTabPage(tabName)
+    local page = Instance.new("ScrollingFrame")
+    page.Size = UDim2.new(1, -10, 1, -10)
+    page.Position = UDim2.new(0, 5, 0, 5)
+    page.BackgroundTransparency = 1
+    page.ScrollBarThickness = 4
+    page.ScrollBarImageColor3 = self.Config.UI.PrimaryColor
+    page.Visible = tabName == "ESP"
+    page.AutomaticCanvasSize = Enum.AutomaticSize.Y
+    page.Parent = self.UI.PagesContainer
+    
+    local uiListLayout = Instance.new("UIListLayout")
+    uiListLayout.Padding = UDim.new(0, 10)
+    uiListLayout.Parent = page
+    
+    self.UI.Pages[tabName] = page
+    
+    -- Заполняем страницу контентом
+    if tabName == "ESP" then
+        self:CreateEnhancedESPPage(page)
+    elseif tabName == "Aimbot" then
+        self:CreateEnhancedAimbotPage(page)
+    elseif tabName == "Visuals" then
+        self:CreateEnhancedVisualsPage(page)
+    elseif tabName == "Movement" then
+        self:CreateEnhancedMovementPage(page)
+    elseif tabName == "Misc" then
+        self:CreateEnhancedMiscPage(page)
+    elseif tabName == "Config" then
+        self:CreateEnhancedConfigPage(page)
+    end
+end
+
+-- УЛУЧШЕННЫЕ КОМПОНЕНТЫ ИНТЕРФЕЙСА
+function SolarVIP:CreateSection(parent, title, icon)
+    local section = Instance.new("Frame")
+    section.Size = UDim2.new(1, 0, 0, 35)
+    section.BackgroundTransparency = 1
+    section.Parent = parent
+    
+    local background = Instance.new("Frame")
+    background.Size = UDim2.new(1, 0, 1, 0)
+    background.BackgroundColor3 = Color3.fromRGB(25, 20, 30)
+    background.BorderSizePixel = 0
+    background.Parent = section
+    
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 8)
+    corner.Parent = background
+    
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.new(1, -40, 1, 0)
+    label.Position = UDim2.new(0, 35, 0, 0)
+    label.BackgroundTransparency = 1
+    label.Text = title
+    label.TextColor3 = self.Config.UI.PrimaryColor
+    label.Font = Enum.Font.GothamBold
+    label.TextSize = 15
+    label.TextXAlignment = Enum.TextXAlignment.Left
+    label.Parent = section
+    
+    local iconLabel = Instance.new("TextLabel")
+    iconLabel.Size = UDim2.new(0, 25, 0, 25)
+    iconLabel.Position = UDim2.new(0, 5, 0.5, -12.5)
+    iconLabel.BackgroundTransparency = 1
+    iconLabel.Text = icon or "📁"
+    iconLabel.TextColor3 = self.Config.UI.PrimaryColor
+    iconLabel.Font = Enum.Font.GothamBold
+    iconLabel.TextSize = 14
+    iconLabel.Parent = section
+    
+    return section
+end
+
+function SolarVIP:CreateToggle(parent, text, defaultValue, callback, tooltip)
+    local toggle = Instance.new("Frame")
+    toggle.Size = UDim2.new(1, 0, 0, 35)
+    toggle.BackgroundTransparency = 1
+    toggle.Parent = parent
+    
+    local background = Instance.new("Frame")
+    background.Size = UDim2.new(1, 0, 1, 0)
+    background.BackgroundColor3 = Color3.fromRGB(35, 30, 40)
+    background.BorderSizePixel = 0
+    background.Parent = toggle
+    
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 8)
+    corner.Parent = background
+    
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.new(0.7, -10, 1, 0)
+    label.Position = UDim2.new(0, 10, 0, 0)
+    label.BackgroundTransparency = 1
+    label.Text = text
+    label.TextColor3 = self.Config.UI.TextColor
+    label.Font = Enum.Font.Gotham
+    label.TextSize = 13
+    label.TextXAlignment = Enum.TextXAlignment.Left
+    label.Parent = toggle
+    
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.new(0, 55, 0, 28)
+    button.Position = UDim2.new(1, -65, 0.5, -14)
+    button.BackgroundColor3 = defaultValue and self.Config.UI.PrimaryColor or Color3.fromRGB(60, 60, 60)
+    button.Text = ""
+    button.Parent = toggle
+    
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 14)
+    corner.Parent = button
+    
+    local toggleCircle = Instance.new("Frame")
+    toggleCircle.Size = UDim2.new(0, 24, 0, 24)
+    toggleCircle.Position = UDim2.new(defaultValue and 0.55 or 0, 2, 0.5, -12)
+    toggleCircle.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    toggleCircle.Parent = button
+    
+    local circleCorner = Instance.new("UICorner")
+    circleCorner.CornerRadius = UDim.new(1, 0)
+    circleCorner.Parent = toggleCircle
+    
+    button.MouseButton1Click:Connect(function()
+        defaultValue = not defaultValue
+        button.BackgroundColor3 = defaultValue and self.Config.UI.PrimaryColor or Color3.fromRGB(60, 60, 60)
+        
+        local tweenInfo = TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+        local tween = TweenService:Create(toggleCircle, tweenInfo, {
+            Position = UDim2.new(defaultValue and 0.55 or 0, 2, 0.5, -12)
+        })
+        tween:Play()
+        
+        callback(defaultValue)
+    end)
+    
+    return toggle
+end
+
+function SolarVIP:CreateSlider(parent, text, min, max, defaultValue, callback, tooltip)
+    local slider = Instance.new("Frame")
+    slider.Size = UDim2.new(1, 0, 0, 55)
+    slider.BackgroundTransparency = 1
+    slider.Parent = parent
+    
+    local background = Instance.new("Frame")
+    background.Size = UDim2.new(1, 0, 1, 0)
+    background.BackgroundColor3 = Color3.fromRGB(35, 30, 40)
+    background.BorderSizePixel = 0
+    background.Parent = slider
+    
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 8)
+    corner.Parent = background
+    
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.new(1, -20, 0, 20)
+    label.Position = UDim2.new(0, 10, 0, 5)
+    label.BackgroundTransparency = 1
+    label.Text = text .. ": " .. defaultValue
+    label.TextColor3 = self.Config.UI.TextColor
+    label.Font = Enum.Font.Gotham
+    label.TextSize = 13
+    label.TextXAlignment = Enum.TextXAlignment.Left
+    label.Parent = slider
+    
+    local track = Instance.new("Frame")
+    track.Size = UDim2.new(1, -20, 0, 8)
+    track.Position = UDim2.new(0, 10, 1, -25)
+    track.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+    track.Parent = slider
+    
+    local trackCorner = Instance.new("UICorner")
+    trackCorner.CornerRadius = UDim.new(0, 4)
+    trackCorner.Parent = track
+    
+    local fill = Instance.new("Frame")
+    fill.Size = UDim2.new((defaultValue - min) / (max - min), 0, 1, 0)
+    fill.BackgroundColor3 = self.Config.UI.PrimaryColor
+    fill.Parent = track
+    
+    local fillCorner = Instance.new("UICorner")
+    fillCorner.CornerRadius = UDim.new(0, 4)
+    fillCorner.Parent = fill
+    
+    local thumb = Instance.new("Frame")
+    thumb.Size = UDim2.new(0, 18, 0, 18)
+    thumb.Position = UDim2.new((defaultValue - min) / (max - min), -9, 0.5, -9)
+    thumb.BackgroundColor3 = self.Config.UI.SecondaryColor
+    thumb.Parent = track
+    
+    local thumbCorner = Instance.new("UICorner")
+    thumbCorner.CornerRadius = UDim.new(1, 0)
+    thumbCorner.Parent = thumb
+    
+    local dragging = false
+    
+    local function updateValue(x)
+        local relativeX = math.clamp(x - track.AbsolutePosition.X, 0, track.AbsoluteSize.X)
+        local value = min + (relativeX / track.AbsoluteSize.X) * (max - min)
+        value = math.floor(value * 100) / 100
+        
+        fill.Size = UDim2.new(relativeX / track.AbsoluteSize.X, 0, 1, 0)
+        thumb.Position = UDim2.new(relativeX / track.AbsoluteSize.X, -9, 0.5, -9)
+        label.Text = text .. ": " .. value
+        
+        callback(value)
+    end
+    
+    track.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 then
+            dragging = true
+            updateValue(input.Position.X)
+        end
+    end)
+    
+    track.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 then
+            dragging = false
+        end
+    end)
+    
+    UserInputService.InputChanged:Connect(function(input)
+        if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+            updateValue(input.Position.X)
+        end
+    end)
+    
+    return slider
+end
+
+-- УЛУЧШЕННЫЕ СТРАНИЦЫ НАСТРОЕК
+function SolarVIP:CreateEnhancedESPPage(page)
+    self:CreateSection(page, "Основные настройки ESP", "👁️")
+    self:CreateToggle(page, "Включить ESP", SolarVIP.Settings.ESP.Enabled, function(value)
+        SolarVIP.Settings.ESP.Enabled = value
+        if value then
+            SolarVIP.Modules.ESP:Start()
+        else
+            SolarVIP.Modules.ESP:Stop()
+        end
+    end)
+    
+    self:CreateToggle(page, "Проверка команды", SolarVIP.Settings.ESP.TeamCheck, function(value)
+        SolarVIP.Settings.ESP.TeamCheck = value
+    end)
+    
+    self:CreateSlider(page, "Макс. дистанция", 50, 2000, SolarVIP.Settings.ESP.MaxDistance, function(value)
+        SolarVIP.Settings.ESP.MaxDistance = value
+    end)
+    
+    self:CreateSection(page, "Визуальные элементы", "🎨")
+    self:CreateToggle(page, "Боксы", SolarVIP.Settings.ESP.Boxes, function(value)
+        SolarVIP.Settings.ESP.Boxes = value
+    end)
+    
+    self:CreateToggle(page, "Имена", SolarVIP.Settings.ESP.Names, function(value)
+        SolarVIP.Settings.ESP.Names = value
+    end)
+    
+    self:CreateToggle(page, "Здоровье", SolarVIP.Settings.ESP.HealthBars, function(value)
+        SolarVIP.Settings.ESP.HealthBars = value
+    end)
+    
+    self:CreateToggle(page, "Скелеты", SolarVIP.Settings.ESP.Skeletons, function(value)
+        SolarVIP.Settings.ESP.Skeletons = value
+    end)
+    
+    self:CreateToggle(page, "Трассеры", SolarVIP.Settings.ESP.Tracers, function(value)
+        SolarVIP.Settings.ESP.Tracers = value
+    end)
+    
+    self:CreateToggle(page, "Оружие", SolarVIP.Settings.ESP.WeaponESP, function(value)
+        SolarVIP.Settings.ESP.WeaponESP = value
+    end)
+    
+    self:CreateToggle(page, "Дистанция", SolarVIP.Settings.ESP.Distance, function(value)
+        SolarVIP.Settings.ESP.Distance = value
+    end)
+    
+    self:CreateSection(page, "Дополнительно", "⚡")
+    self:CreateToggle(page, "FOV Circle", SolarVIP.Settings.ESP.ShowFOV, function(value)
+        SolarVIP.Settings.ESP.ShowFOV = value
+    end)
+    
+    self:CreateSlider(page, "Размер FOV", 10, 300, SolarVIP.Settings.ESP.FOVSize, function(value)
+        SolarVIP.Settings.ESP.FOVSize = value
+    end)
+    
+    self:CreateToggle(page, "Chams", SolarVIP.Settings.ESP.Chams, function(value)
+        SolarVIP.Settings.ESP.Chams = value
+    end)
+    
+    self:CreateToggle(page, "Highlight", SolarVIP.Settings.ESP.Highlight, function(value)
+        SolarVIP.Settings.ESP.Highlight = value
+    end)
+    
+    self:CreateToggle(page, "Радар", SolarVIP.Settings.ESP.Radar, function(value)
+        SolarVIP.Settings.ESP.Radar = value
+    end)
+end
+
+function SolarVIP:CreateEnhancedAimbotPage(page)
+    self:CreateSection(page, "Основные настройки Aimbot", "🎯")
+    self:CreateToggle(page, "Включить Aimbot", SolarVIP.Settings.Aimbot.Enabled, function(value)
+        SolarVIP.Settings.Aimbot.Enabled = value
+        if value then
+            SolarVIP.Modules.Aimbot:Start()
+        else
+            SolarVIP.Modules.Aimbot:Stop()
+        end
+    end)
+    
+    self:CreateToggle(page, "Silent Aim", SolarVIP.Settings.Aimbot.SilentAim, function(value)
+        SolarVIP.Settings.Aimbot.SilentAim = value
+    end)
+    
+    self:CreateToggle(page, "Авто-стрельба", SolarVIP.Settings.Aimbot.AutoShoot, function(value)
+        SolarVIP.Settings.Aimbot.AutoShoot = value
+    end)
+    
+    self:CreateToggle(page, "Trigger Bot", SolarVIP.Settings.Aimbot.TriggerBot, function(value)
+        SolarVIP.Settings.Aimbot.TriggerBot = value
+    end)
+    
+    self:CreateToggle(page, "Проверка видимости", SolarVIP.Settings.Aimbot.VisibilityCheck, function(value)
+        SolarVIP.Settings.Aimbot.VisibilityCheck = value
+    end)
+    
+    self:CreateToggle(page, "Предсказание", SolarVIP.Settings.Aimbot.Prediction, function(value)
+        SolarVIP.Settings.Aimbot.Prediction = value
+    end)
+    
+    self:CreateSection(page, "Настройки прицеливания", "⚙️")
+    self:CreateSlider(page, "FOV Size", 10, 300, SolarVIP.Settings.Aimbot.FOV, function(value)
+        SolarVIP.Settings.Aimbot.FOV = value
+    end)
+    
+    self:CreateSlider(page, "Сглаживание X", 1, 20, SolarVIP.Settings.Aimbot.XSmoothness, function(value)
+        SolarVIP.Settings.Aimbot.XSmoothness = value
+    end)
+    
+    self:CreateSlider(page, "Сглаживание Y", 1, 20, SolarVIP.Settings.Aimbot.YSmoothness, function(value)
+        SolarVIP.Settings.Aimbot.YSmoothness = value
+    end)
+    
+    self:CreateSlider(page, "Сила предсказания", 0.1, 0.5, SolarVIP.Settings.Aimbot.PredictionStrength, function(value)
+        SolarVIP.Settings.Aimbot.PredictionStrength = value
+    end)
+    
+    self:CreateSlider(page, "Шанс попадания", 1, 100, SolarVIP.Settings.Aimbot.HitChance, function(value)
+        SolarVIP.Settings.Aimbot.HitChance = value
+    end)
+    
+    self:CreateSection(page, "Дополнительные функции", "🚀")
+    self:CreateToggle(page, "Humanizer", SolarVIP.Settings.Aimbot.Humanizer.Enabled, function(value)
+        SolarVIP.Settings.Aimbot.Humanizer.Enabled = value
+    end)
+    
+    self:CreateToggle(page, "Контроль отдачи", SolarVIP.Settings.Aimbot.RecoilControl, function(value)
+        SolarVIP.Settings.Aimbot.RecoilControl = value
+    end)
+    
+    self:CreateToggle(page, "Авто-стена", SolarVIP.Settings.Aimbot.AutoWall, function(value)
+        SolarVIP.Settings.Aimbot.AutoWall = value
+    end)
+    
+    self:CreateToggle(page, "Burst Mode", SolarVIP.Settings.Aimbot.BurstMode, function(value)
+        SolarVIP.Settings.Aimbot.BurstMode = value
+    end)
+end
+
+function SolarVIP:CreateEnhancedVisualsPage(page)
+    self:CreateSection(page, "Улучшения оружия", "🔫")
+    self:CreateToggle(page, "Нет отдачи", SolarVIP.Settings.Visuals.NoRecoil, function(value)
+        SolarVIP.Settings.Visuals.NoRecoil = value
+    end)
+    
+    self:CreateToggle(page, "Нет разброса", SolarVIP.Settings.Visuals.NoSpread, function(value)
+        SolarVIP.Settings.Visuals.NoSpread = value
+    end)
+    
+    self:CreateToggle(page, "Мгновенный прицел", SolarVIP.Settings.Visuals.InstantADS, function(value)
+        SolarVIP.Settings.Visuals.InstantADS = value
+    end)
+    
+    self:CreateToggle(page, "Rapid Fire", SolarVIP.Settings.Visuals.RapidFire, function(value)
+        SolarVIP.Settings.Visuals.RapidFire = value
+    end)
+    
+    self:CreateSection(page, "Освещение и эффекты", "💡")
+    self:CreateToggle(page, "Полное освещение", SolarVIP.Settings.Visuals.Fullbright, function(value)
+        SolarVIP.Settings.Visuals.Fullbright = value
+        if value then
+            Lighting.GlobalShadows = false
+            Lighting.Brightness = 2
+        else
+            Lighting.GlobalShadows = true
+            Lighting.Brightness = 1
+        end
+    end)
+    
+    self:CreateToggle(page, "Ambient Lighting", SolarVIP.Settings.Visuals.AmbientLighting, function(value)
+        SolarVIP.Settings.Visuals.AmbientLighting = value
+        if value then
+            Lighting.Ambient = SolarVIP.Settings.Visuals.CustomAmbient
+        else
+            Lighting.Ambient = Color3.fromRGB(0, 0, 0)
+        end
+    end)
+    
+    self:CreateToggle(page, "Убрать туман", SolarVIP.Settings.Visuals.FogRemover, function(value)
+        SolarVIP.Settings.Visuals.FogRemover = value
+        if value then
+            Lighting.FogEnd = 100000
+        else
+            Lighting.FogEnd = 1000
+        end
+    end)
+    
+    self:CreateToggle(page, "Убрать тени", SolarVIP.Settings.Visuals.ShadowRemover, function(value)
+        SolarVIP.Settings.Visuals.ShadowRemover = value
+    end)
+    
+    self:CreateSection(page, "Камера", "📷")
+    self:CreateToggle(page, "Изменение FOV", SolarVIP.Settings.Visuals.FOVChanger, function(value)
+        SolarVIP.Settings.Visuals.FOVChanger = value
+        if value then
+            self.Camera.FieldOfView = SolarVIP.Settings.Visuals.FOVValue
+        else
+            self.Camera.FieldOfView = 70
+        end
+    end)
+    
+    self:CreateSlider(page, "Значение FOV", 70, 120, SolarVIP.Settings.Visuals.FOVValue, function(value)
+        SolarVIP.Settings.Visuals.FOVValue = value
+        if SolarVIP.Settings.Visuals.FOVChanger then
+            self.Camera.FieldOfView = value
+        end
+    end)
+    
+    self:CreateToggle(page, "Third Person", SolarVIP.Settings.Visuals.ThirdPerson, function(value)
+        SolarVIP.Settings.Visuals.ThirdPerson = value
+    end)
+end
+
+function SolarVIP:CreateEnhancedMovementPage(page)
+    self:CreateSection(page, "Движение", "🏃")
+    self:CreateToggle(page, "Bunny Hop", SolarVIP.Settings.Movement.Bhop, function(value)
+        SolarVIP.Settings.Movement.Bhop = value
+        if value then
+            SolarVIP.Modules.Movement:StartBhop()
+        else
+            SolarVIP.Modules.Movement:StopBhop()
+        end
+    end)
+    
+    self:CreateToggle(page, "Ускорение", SolarVIP.Settings.Movement.Speed, function(value)
+        SolarVIP.Settings.Movement.Speed = value
+        if value then
+            SolarVIP.Modules.Movement:StartSpeed()
+        else
+            SolarVIP.Modules.Movement:StopSpeed()
+        end
+    end)
+    
+    self:CreateSlider(page, "Скорость", 1, 5, SolarVIP.Settings.Movement.SpeedValue, function(value)
+        SolarVIP.Settings.Movement.SpeedValue = value
+    end)
+    
+    self:CreateToggle(page, "Полет", SolarVIP.Settings.Movement.Fly, function(value)
+        SolarVIP.Settings.Movement.Fly = value
+        if value then
+            SolarVIP.Modules.Movement:StartFly()
+        else
+            SolarVIP.Modules.Movement:StopFly()
+        end
+    end)
+    
+    self:CreateToggle(page, "NoClip", SolarVIP.Settings.Movement.Noclip, function(value)
+        SolarVIP.Settings.Movement.Noclip = value
+    end)
+    
+    self:CreateSection(page, "Дополнительно", "🔧")
+    self:CreateToggle(page, "Авто-страф", SolarVIP.Settings.Movement.AutoStrafe, function(value)
+        SolarVIP.Settings.Movement.AutoStrafe = value
+    end)
+    
+    self:CreateToggle(page, "Anti-Aim", SolarVIP.Settings.Movement.AntiAim, function(value)
+        SolarVIP.Settings.Movement.AntiAim = value
+    end)
+    
+    self:CreateToggle(page, "Circle Strafe", SolarVIP.Settings.Movement.CircleStrafe, function(value)
+        SolarVIP.Settings.Movement.CircleStrafe = value
+    end)
+    
+    self:CreateToggle(page, "Infinite Jump", SolarVIP.Settings.Misc.InfiniteJump, function(value)
+        SolarVIP.Settings.Misc.InfiniteJump = value
+    end)
+end
+
+function SolarVIP:CreateEnhancedMiscPage(page)
+    self:CreateSection(page, "Автоматизация", "🤖")
+    self:CreateToggle(page, "Авто-фарм", SolarVIP.Settings.Misc.AutoFarm, function(value)
+        SolarVIP.Settings.Misc.AutoFarm = value
+    end)
+    
+    self:CreateToggle(page, "Авто-сбор", SolarVIP.Settings.Misc.AutoCollect, function(value)
+        SolarVIP.Settings.Misc.AutoCollect = value
+    end)
+    
+    self:CreateToggle(page, "Авто-комплит", SolarVIP.Settings.Misc.AutoComplete, function(value)
+        SolarVIP.Settings.Misc.AutoComplete = value
+    end)
+    
+    self:CreateSection(page, "Безопасность", "🛡️")
+    self:CreateToggle(page, "Anti-AFK", SolarVIP.Settings.Misc.Security.AntiAFK, function(value)
+        SolarVIP.Settings.Misc.Security.AntiAFK = value
+        if value then
+            self:SetupSecurity()
+        end
+    end)
+    
+    self:CreateToggle(page, "Anti-Kick", SolarVIP.Settings.Misc.Security.AntiKick, function(value)
+        SolarVIP.Settings.Misc.Security.AntiKick = value
+        if value then
+            self:SetupSecurity()
+        end
+    end)
+    
+    self:CreateToggle(page, "Bypass AC", SolarVIP.Settings.Misc.Security.BypassAC, function(value)
+        SolarVIP.Settings.Misc.Security.BypassAC = value
+    end)
+    
+    self:CreateToggle(page, "Hide Script", SolarVIP.Settings.Misc.Security.HideScript, function(value)
+        SolarVIP.Settings.Misc.Security.HideScript = value
+    end)
+    
+    self:CreateSection(page, "Интерфейс", "🎮")
+    self:CreateToggle(page, "Уведомления", SolarVIP.Settings.Misc.Notifications, function(value)
+        SolarVIP.Settings.Misc.Notifications = value
+    end)
+    
+    self:CreateToggle(page, "Watermark", SolarVIP.Settings.Misc.Watermark, function(value)
+        SolarVIP.Settings.Misc.Watermark = value
+    end)
+    
+    self:CreateToggle(page, "Кроссхаир", SolarVIP.Settings.Misc.Crosshair, function(value)
+        SolarVIP.Settings.Misc.Crosshair = value
+    end)
+    
+    self:CreateToggle(page, "Список зрителей", SolarVIP.Settings.Misc.SpectatorList, function(value)
+        SolarVIP.Settings.Misc.SpectatorList = value
+    end)
+end
+
+function SolarVIP:CreateEnhancedConfigPage(page)
+    self:CreateSection(page, "Настройки конфигурации", "🔧")
+    
+    self:CreateSection(page, "Управление", "⌨️")
+    
+    self:CreateSection(page, "Внешний вид", "🎨")
+    
+    self:CreateSection(page, "Профили", "💾")
+    
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.new(1, -20, 0, 40)
+    button.Position = UDim2.new(0, 10, 0, 200)
+    button.BackgroundColor3 = self.Config.UI.PrimaryColor
+    button.Text = "💾 Сохранить конфиг"
+    button.TextColor3 = Color3.fromRGB(255, 255, 255)
+    button.Font = Enum.Font.GothamBold
+    button.TextSize = 14
+    button.Parent = page
+    
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 8)
+    corner.Parent = button
+    
+    button.MouseButton1Click:Connect(function()
+        self:Notify("Конфиг", "Конфигурация сохранена!", 3)
+    end)
+    
+    local loadButton = Instance.new("TextButton")
+    loadButton.Size = UDim2.new(1, -20, 0, 40)
+    loadButton.Position = UDim2.new(0, 10, 0, 250)
+    loadButton.BackgroundColor3 = self.Config.UI.SecondaryColor
+    loadButton.Text = "📂 Загрузить конфиг"
+    loadButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+    loadButton.Font = Enum.Font.GothamBold
+    loadButton.TextSize = 14
+    loadButton.Parent = page
+    
+    local loadCorner = Instance.new("UICorner")
+    loadCorner.CornerRadius = UDim.new(0, 8)
+    loadCorner.Parent = loadButton
+    
+    loadButton.MouseButton1Click:Connect(function()
+        self:Notify("Конфиг", "Конфигурация загружена!", 3)
+    end)
+end
+
+-- УЛУЧШЕННЫЙ ESP МОДУЛЬ
+function SolarVIP.Modules.ESP()
+    local ESP = {
+        Objects = {},
+        Drawings = {},
+        Highlights = {},
+        Enabled = false,
+        Connections = {}
+    }
+
+    function ESP:CreateDrawing(type, properties)
+        local drawing = Drawing.new(type)
+        for prop, value in pairs(properties) do
+            drawing[prop] = value
+        end
+        return drawing
+    end
+
+    function ESP:AddPlayer(player)
+        if self.Objects[player] then return end
+        
+        local drawings = {}
+        
+        -- Box
+        drawings.Box = self:CreateDrawing("Square", {
+            Thickness = SolarVIP.Settings.ESP.BoxThickness,
+            Color = SolarVIP.Settings.ESP.BoxColor,
+            Filled = SolarVIP.Settings.ESP.BoxFill
+        })
+        
+        if SolarVIP.Settings.ESP.BoxFill then
+            drawings.Box.FillColor = SolarVIP.Settings.ESP.BoxFillColor
+            drawings.Box.Transparency = SolarVIP.Settings.ESP.BoxFillTransparency
+        end
+        
+        -- Name
+        drawings.Name = self:CreateDrawing("Text", {
+            Text = player.Name,
+            Size = SolarVIP.Settings.ESP.NameSize,
+            Color = SolarVIP.Settings.ESP.NameColor,
+            Outline = SolarVIP.Settings.ESP.TextOutline
+        })
+        
+        -- Health Bar
+        drawings.HealthBar = self:CreateDrawing("Line", {
+            Thickness = SolarVIP.Settings.ESP.HealthBarWidth,
+            Color = SolarVIP.Settings.ESP.HealthColor
+        })
+        
+        -- Health Text
+        drawings.HealthText = self:CreateDrawing("Text", {
+            Size = 12,
+            Color = SolarVIP.Settings.ESP.HealthColor,
+            Outline = SolarVIP.Settings.ESP.TextOutline
+        })
+        
+        -- Weapon
+        drawings.Weapon = self:CreateDrawing("Text", {
+            Size = SolarVIP.Settings.ESP.WeaponSize,
+            Color = SolarVIP.Settings.ESP.WeaponColor,
+            Outline = SolarVIP.Settings.ESP.TextOutline
+        })
+        
+        -- Distance
+        drawings.Distance = self:CreateDrawing("Text", {
+            Size = SolarVIP.Settings.ESP.DistanceSize,
+            Color = SolarVIP.Settings.ESP.DistanceColor,
+            Outline = SolarVIP.Settings.ESP.TextOutline
+        })
+        
+        -- Tracer
+        drawings.Tracer = self:CreateDrawing("Line", {
+            Thickness = SolarVIP.Settings.ESP.TracerThickness,
+            Color = SolarVIP.Settings.ESP.TracerColor
+        })
+        
+        -- Skeleton lines
+        drawings.Skeleton = {}
+        for i = 1, 15 do
+            drawings.Skeleton[i] = self:CreateDrawing("Line", {
+                Thickness = SolarVIP.Settings.ESP.SkeletonThickness,
+                Color = SolarVIP.Settings.ESP.SkeletonColor
+            })
+        end
+        
+        self.Objects[player] = drawings
+        
+        -- Highlight
+        if SolarVIP.Settings.ESP.Highlight then
+            local highlight = Instance.new("Highlight")
+            highlight.FillColor = SolarVIP.Settings.ESP.HighlightFill
+            highlight.OutlineColor = SolarVIP.Settings.ESP.HighlightOutline
+            highlight.FillTransparency = 0.5
+            highlight.OutlineTransparency = 0
+            highlight.Parent = player.Character
+            self.Highlights[player] = highlight
+        end
+    end
+
+    function ESP:RemovePlayer(player)
+        if self.Objects[player] then
+            for _, drawing in pairs(self.Objects[player]) do
+                if type(drawing) == "table" then
+                    for _, line in pairs(drawing) do
+                        if line and line.Remove then
+                            line:Remove()
+                        end
+                    end
+                else
+                    if drawing and drawing.Remove then
+                        drawing:Remove()
+                    end
+                end
+            end
+            self.Objects[player] = nil
+        end
+        
+        if self.Highlights[player] then
+            self.Highlights[player]:Destroy()
+            self.Highlights[player] = nil
+        end
+    end
+
+    function ESP:Update()
+        if not self.Enabled then return end
+        
+        local camera = SolarVIP.Camera
+        local localPlayer = SolarVIP.LocalPlayer
+        
+        for player, drawings in pairs(self.Objects) do
+            if player ~= localPlayer and player.Character and SolarVIP:IsPlayerAlive(player) then
+                local character = player.Character
+                local humanoid = character:FindFirstChildOfClass("Humanoid")
+                local rootPart = character:FindFirstChild("HumanoidRootPart")
+                
+                if rootPart and humanoid then
+                    local position, onScreen = camera:WorldToViewportPoint(rootPart.Position)
+                    local distance = (camera.CFrame.Position - rootPart.Position).Magnitude
+                    
+                    if onScreen and distance <= SolarVIP.Settings.ESP.MaxDistance then
+                        -- Update ESP elements
+                        local teamColor = SolarVIP.Settings.ESP.UseTeamColor and player.Team and player.Team.TeamColor.Color or SolarVIP.Settings.ESP.BoxColor
+                        
+                        -- Box
+                        if drawings.Box then
+                            drawings.Box.Visible = SolarVIP.Settings.ESP.Boxes
+                            drawings.Box.Color = teamColor
+                        end
+                        
+                        -- Name
+                        if drawings.Name then
+                            drawings.Name.Visible = SolarVIP.Settings.ESP.Names
+                            drawings.Name.Text = player.Name
+                            drawings.Name.Position = Vector2.new(position.X, position.Y - 20)
+                        end
+                        
+                        -- Health
+                        if drawings.HealthText then
+                            drawings.HealthText.Visible = SolarVIP.Settings.ESP.HealthText
+                            drawings.HealthText.Text = tostring(math.floor(humanoid.Health))
+                            drawings.HealthText.Position = Vector2.new(position.X, position.Y - 35)
+                        end
+                        
+                        -- Distance
+                        if drawings.Distance then
+                            drawings.Distance.Visible = SolarVIP.Settings.ESP.Distance
+                            drawings.Distance.Text = tostring(math.floor(distance)) .. "m"
+                            drawings.Distance.Position = Vector2.new(position.X, position.Y + 10)
+                        end
+                    else
+                        -- Hide drawings when off screen
+                        for _, drawing in pairs(drawings) do
+                            if type(drawing) == "table" then
+                                for _, line in pairs(drawing) do
+                                    line.Visible = false
+                                end
+                            else
+                                drawing.Visible = false
+                            end
+                        end
+                    end
+                end
+            else
+                self:RemovePlayer(player)
+            end
+        end
+    end
+
+    function ESP:Start()
+        if self.Enabled then return end
+        self.Enabled = true
+        
+        -- Add existing players
+        for _, player in ipairs(Players:GetPlayers()) do
+            if player ~= SolarVIP.LocalPlayer then
+                self:AddPlayer(player)
+            end
+        end
+        
+        -- Player added event
+        self.Connections.PlayerAdded = Players.PlayerAdded:Connect(function(player)
+            task.wait(1)
+            self:AddPlayer(player)
+        end)
+        
+        -- Player removed event
+        self.Connections.PlayerRemoving = Players.PlayerRemoving:Connect(function(player)
+            self:RemovePlayer(player)
+        end)
+        
+        -- Render loop
+        self.Connections.Render = RunService.RenderStepped:Connect(function()
+            self:Update()
+        end)
+        
+        SolarVIP:Notify("ESP", "Модуль ESP активирован", 3)
+    end
+
+    function ESP:Stop()
+        self.Enabled = false
+        
+        for _, connection in pairs(self.Connections) do
+            connection:Disconnect()
+        end
+        
+        for player in pairs(self.Objects) do
+            self:RemovePlayer(player)
+        end
+        
+        SolarVIP:Notify("ESP", "Модуль ESP деактивирован", 3)
+    end
+
+    return ESP
+end
+
+-- УЛУЧШЕННЫЙ AIMBOT МОДУЛЬ
+function SolarVIP.Modules.Aimbot()
+    local Aimbot = {
+        Target = nil,
+        Enabled = false,
+        Connection = nil,
+        LastShot = 0,
+        BurstCount = 0
+    }
+
+    function Aimbot:GetClosestTarget()
+        local closestTarget = nil
+        local closestDistance = SolarVIP.Settings.Aimbot.FOV
+        local localPlayer = SolarVIP.LocalPlayer
+        local mouse = UserInputService:GetMouseLocation()
+
+        if not SolarVIP:IsPlayerAlive(localPlayer) then return nil end
+
+        for _, player in ipairs(Players:GetPlayers()) do
+            if player ~= localPlayer and SolarVIP:IsPlayerAlive(player) then
+                if SolarVIP.Settings.Aimbot.TeamCheck and player.Team == localPlayer.Team then
+                    continue
+                end
+
+                local character = player.Character
+                local targetPart = SolarVIP:GetClosestBodyPart(character)
+                
+                if targetPart and (not SolarVIP.Settings.Aimbot.VisibilityCheck or SolarVIP:IsVisible(targetPart)) then
+                    local screenPoint, onScreen = SolarVIP.Camera:WorldToViewportPoint(targetPart.Position)
+                    
+                    if onScreen then
+                        local distance = (Vector2.new(screenPoint.X, screenPoint.Y) - mouse).Magnitude
+                        
+                        if distance < closestDistance then
+                            if math.random(1, 100) <= SolarVIP.Settings.Aimbot.HitChance then
+                                closestDistance = distance
+                                closestTarget = player
+                            end
+                        end
+                    end
+                end
+            end
+        end
+
+        return closestTarget
+    end
+
+    function Aimbot:GetTargetPart(character)
+        local parts = {}
+        
+        if SolarVIP.Settings.Aimbot.BodyParts.Head then
+            table.insert(parts, character:FindFirstChild("Head"))
+        end
+        if SolarVIP.Settings.Aimbot.BodyParts.UpperTorso then
+            table.insert(parts, character:FindFirstChild("UpperTorso"))
+        end
+        if SolarVIP.Settings.Aimbot.BodyParts.HumanoidRootPart then
+            table.insert(parts, character:FindFirstChild("HumanoidRootPart"))
+        end
+        
+        for _, part in ipairs(parts) do
+            if part then
+                return part
+            end
+        end
+        
+        return character:FindFirstChild("Head") or character:FindFirstChild("UpperTorso")
+    end
+
+    function Aimbot:AimAtTarget()
+        if not self.Target or not SolarVIP:IsPlayerAlive(self.Target) then return end
+
+        local character = self.Target.Character
+        local targetPart = self:GetTargetPart(character)
+        
+        if not targetPart then return end
+
+        local camera = SolarVIP.Camera
+        local predictedPosition = SolarVIP:CalculatePrediction(targetPart, SolarVIP.Settings.Aimbot.PredictionStrength)
+        local screenPoint = camera:WorldToViewportPoint(predictedPosition)
+        local mouse = UserInputService:GetMouseLocation()
+        
+        local delta = Vector2.new(screenPoint.X, screenPoint.Y) - mouse
+        
+        -- Humanizer
+        if SolarVIP.Settings.Aimbot.Humanizer.Enabled then
+            local jitter = SolarVIP.Settings.Aimbot.Humanizer.JitterStrength
+            delta = delta + Vector2.new(
+                (math.random() - 0.5) * jitter,
+                (math.random() - 0.5) * jitter
+            )
+            task.wait(SolarVIP.Settings.Aimbot.Humanizer.RandomDelay * math.random())
+        end
+        
+        -- Раздельное сглаживание
+        delta = Vector2.new(
+            delta.X / SolarVIP.Settings.Aimbot.XSmoothness,
+            delta.Y / SolarVIP.Settings.Aimbot.YSmoothness
+        )
+
+        -- Движение мыши
+        if mousemoverel then
+            mousemoverel(delta.X, delta.Y)
+        end
+
+        -- Авто-стрельба
+        if SolarVIP.Settings.Aimbot.AutoShoot and tick() - self.LastShot > SolarVIP.Settings.Aimbot.ShootDelay then
+            if SolarVIP.Settings.Aimbot.BurstMode then
+                if self.BurstCount < SolarVIP.Settings.Aimbot.BurstCount then
+                    if mouse1click then
+                        mouse1click()
+                        self.LastShot = tick()
+                        self.BurstCount = self.BurstCount + 1
+                    end
+                else
+                    self.BurstCount = 0
+                    self.LastShot = tick() + 0.5 -- Пауза между burst
+                end
+            else
+                if mouse1click then
+                    mouse1click()
+                    self.LastShot = tick()
+                end
+            end
+        end
+    end
+
+    function Aimbot:TriggerBot()
+        if not SolarVIP.Settings.Aimbot.TriggerBot then return end
+        if not UserInputService:IsKeyDown(SolarVIP.Settings.Aimbot.TriggerKeybind) then return end
+        
+        local target = self:GetClosestTarget()
+        if not target or not SolarVIP:IsPlayerAlive(target) then return end
+        
+        local character = target.Character
+        local targetPart = self:GetTargetPart(character)
+        if not targetPart then return end
+        
+        if SolarVIP.Settings.Aimbot.TriggerVisibilityCheck and not SolarVIP:IsVisible(targetPart) then return end
+        
+        task.wait(SolarVIP.Settings.Aimbot.TriggerDelay)
+        
+        if mouse1click then
+            mouse1click()
+        end
+    end
+
+    function Aimbot:Start()
+        if self.Enabled then return end
+        self.Enabled = true
+        
+        -- Основной цикл аимбота
+        self.Connection = RunService.RenderStepped:Connect(function()
+            if not self.Enabled then return end
+            
+            if UserInputService:IsKeyDown(SolarVIP.Settings.Aimbot.Keybind) then
+                self.Target = self:GetClosestTarget()
+                if self.Target then
+                    self:AimAtTarget()
+                end
+            else
+                self.Target = nil
+            end
+            
+            -- Trigger Bot
+            self:TriggerBot()
+        end)
+        
+        SolarVIP:Notify("Aimbot", "Модуль Aimbot активирован", 3)
+    end
+
+    function Aimbot:Stop()
+        self.Enabled = false
+        self.Target = nil
+        
+        if self.Connection then
+            self.Connection:Disconnect()
+        end
+        
+        SolarVIP:Notify("Aimbot", "Модуль Aimbot деактивирован", 3)
+    end
+
+    return Aimbot
+end
+
+-- УЛУЧШЕННЫЙ МОДУЛЬ ДВИЖЕНИЯ
+function SolarVIP.Modules.Movement()
+    local Movement = {
+        BhopEnabled = false,
+        SpeedEnabled = false,
+        FlyEnabled = false,
+        Connections = {}
+    }
+
+    function Movement:StartBhop()
+        self.BhopEnabled = true
+        self.Connections.Bhop = RunService.Heartbeat:Connect(function()
+            if not self.BhopEnabled then return end
+            
+            local localPlayer = SolarVIP.LocalPlayer
+            if not SolarVIP:IsPlayerAlive(localPlayer) then return end
+            
+            local humanoid = localPlayer.Character:FindFirstChildOfClass("Humanoid")
+            if humanoid and (UserInputService:IsKeyDown(Enum.KeyCode.Space) or SolarVIP.Settings.Movement.AutoJump) then
+                humanoid.Jump = true
+            end
+        end)
+    end
+
+    function Movement:StopBhop()
+        self.BhopEnabled = false
+        if self.Connections.Bhop then
+            self.Connections.Bhop:Disconnect()
+        end
+    end
+
+    function Movement:StartSpeed()
+        self.SpeedEnabled = true
+        self.Connections.Speed = RunService.Heartbeat:Connect(function()
+            if not self.SpeedEnabled then return end
+            
+            local localPlayer = SolarVIP.LocalPlayer
+            if not SolarVIP:IsPlayerAlive(localPlayer) then return end
+            
+            local humanoid = localPlayer.Character:FindFirstChildOfClass("Humanoid")
+            if humanoid then
+                humanoid.WalkSpeed = 16 * SolarVIP.Settings.Movement.SpeedValue
+            end
+        end)
+    end
+
+    function Movement:StopSpeed()
+        self.SpeedEnabled = false
+        if self.Connections.Speed then
+            self.Connections.Speed:Disconnect()
+        end
+        
+        local localPlayer = SolarVIP.LocalPlayer
+        if localPlayer and localPlayer.Character then
+            local humanoid = localPlayer.Character:FindFirstChildOfClass("Humanoid")
+            if humanoid then
+                humanoid.WalkSpeed = 16
+            end
+        end
+    end
+
+    function Movement:StartFly()
+        self.FlyEnabled = true
+        local localPlayer = SolarVIP.LocalPlayer
+        if not SolarVIP:IsPlayerAlive(localPlayer) then return end
+        
+        local character = localPlayer.Character
+        local rootPart = character:FindFirstChild("HumanoidRootPart")
+        
+        if not rootPart then return end
+        
+        local bodyVelocity = Instance.new("BodyVelocity")
+        bodyVelocity.Velocity = Vector3.new(0, 0, 0)
+        bodyVelocity.MaxForce = Vector3.new(0, 0, 0)
+        bodyVelocity.Parent = rootPart
+        
+        self.Connections.Fly = RunService.Heartbeat:Connect(function()
+            if not self.FlyEnabled or not rootPart then
+                bodyVelocity:Destroy()
+                return
+            end
+            
+            local velocity = Vector3.new(0, 0, 0)
+            local flySpeed = SolarVIP.Settings.Movement.FlySpeed * 50
+            
+            if UserInputService:IsKeyDown(Enum.KeyCode.W) then
+                velocity = velocity + SolarVIP.Camera.CFrame.LookVector * flySpeed
+            end
+            if UserInputService:IsKeyDown(Enum.KeyCode.S) then
+                velocity = velocity - SolarVIP.Camera.CFrame.LookVector * flySpeed
+            end
+            if UserInputService:IsKeyDown(Enum.KeyCode.A) then
+                velocity = velocity - SolarVIP.Camera.CFrame.RightVector * flySpeed
+            end
+            if UserInputService:IsKeyDown(Enum.KeyCode.D) then
+                velocity = velocity + SolarVIP.Camera.CFrame.RightVector * flySpeed
+            end
+            if UserInputService:IsKeyDown(Enum.KeyCode.Space) then
+                velocity = velocity + Vector3.new(0, flySpeed, 0)
+            end
+            if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then
+                velocity = velocity - Vector3.new(0, flySpeed, 0)
+            end
+            
+            bodyVelocity.Velocity = velocity
+            bodyVelocity.MaxForce = Vector3.new(100000, 100000, 100000)
+        end)
+    end
+
+    function Movement:StopFly()
+        self.FlyEnabled = false
+        if self.Connections.Fly then
+            self.Connections.Fly:Disconnect()
+        end
+    end
+
+    return Movement
+end
+
+-- СИСТЕМА БЕЗОПАСНОСТИ (ТОЛЬКО ПОСЛЕ ВКЛЮЧЕНИЯ)
+function SolarVIP:SetupSecurity()
+    if self.Settings.Misc.Security.AntiAFK then
+        local vu = game:GetService("VirtualUser")
+        game:GetService("Players").LocalPlayer.Idled:connect(function()
+            vu:Button2Down(Vector2.new(0,0),workspace.CurrentCamera.CFrame)
+            wait(1)
+            vu:Button2Up(Vector2.new(0,0),workspace.CurrentCamera.CFrame)
+        end)
+    end
+    
+    if self.Settings.Misc.Security.AntiKick then
+        local mt = getrawmetatable(game)
+        local old = mt.__namecall
+        setreadonly(mt, false)
+        
+        mt.__namecall = newcclosure(function(...)
+            local method = getnamecallmethod()
+            local args = {...}
+            
+            if tostring(method) == "Kick" then
+                self:Notify("Безопасность", "Попытка кика заблокирована", 5)
+                return nil
+            end
+            
+            return old(...)
+        end)
+        
+        setreadonly(mt, true)
+    end
+end
+
+-- ИНИЦИАЛИЗАЦИЯ
+function SolarVIP:Init()
+    if self.Initialized then return end
+    
+    print("🚀 SOLAR VIP ULTIMATE PRO - ИНИЦИАЛИЗАЦИЯ...")
+    
+    -- Инициализация модулей
+    self.Modules.ESP = self.Modules.ESP()
+    self.Modules.Aimbot = self.Modules.Aimbot()
+    self.Modules.Movement = self.Modules.Movement()
+    
+    -- Создание интерфейса
+    local success = self:CreateWindow()
+    if not success then
+        warn("❌ Не удалось создать интерфейс")
+        return
+    end
+    
+    -- Система горячих клавиш
+    self.Connections.Keybinds = UserInputService.InputBegan:Connect(function(input, processed)
+        if processed then return end
+        
+        if input.KeyCode == self.Config.Keybinds.Menu then
+            self.UI.MainWindow.Enabled = not self.UI.MainWindow.Enabled
+            if self.Settings.Misc.Notifications then
+                self:Notify("Меню", self.UI.MainWindow.Enabled and "Меню открыто" or "Меню закрыто", 2)
+            end
+        elseif input.KeyCode == self.Config.Keybinds.Panic then
+            self:Panic()
+        end
+    end)
+    
+    self.Initialized = true
+    
+    print("✅ SOLAR VIP ULTIMATE PRO УСПЕШНО ЗАГРУЖЕН!")
+    print("🎯 Версия: " .. self.Config.Version)
+    print("📱 Управление: RightShift - Меню, END - Паника")
+    
+    self:Notify("Система", "SOLAR VIP ULTIMATE PRO загружен!", 5)
+end
+
+-- СИСТЕМА ПАНИКИ
+function SolarVIP:Panic()
+    print("🚨 АКТИВАЦИЯ РЕЖИМА ПАНИКИ...")
+    
+    -- Отключаем все модули
+    for name, module in pairs(self.Modules) do
+        if module and type(module) == "table" and module.Stop then
+            pcall(module.Stop, module)
+        end
+    end
+
+    -- Удаляем интерфейс
+    if self.UI.MainWindow then
+        self.UI.MainWindow:Destroy()
+    end
+
+    -- Разрываем соединения
+    for name, conn in pairs(self.Connections) do
+        if conn then
+            pcall(conn.Disconnect, conn)
+        end
+    end
+
+    -- Сбрасываем настройки
+    self.Initialized = false
+    
+    self:Notify("ПАНИКА", "Все функции отключены!", 5)
+    
+    print("✅ РЕЖИМ ПАНИКИ АКТИВИРОВАН")
+end
+
+-- АВТОМАТИЧЕСКИЙ ЗАПУСК
+task.spawn(function()
+    local success, err = pcall(function()
+        SolarVIP:Init()
+    end)
+    
+    if not success then
+        warn("❌ Ошибка загрузки Solar VIP: " .. tostring(err))
+    end
+end)
+
+return SolarVIP
